@@ -1,0 +1,70 @@
+﻿@{
+    ViewData["Title"] = "Send Money";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/sendmoney.css" asp-append-version="true" />
+
+<div class="sendmoney-container">
+    <h2 class="page-title">Send Money</h2>
+    <p class="page-subtitle">Transfer funds to any bank account worldwide. Destination currency must match source currency.</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert-error">@ViewBag.Error</div>
+    }
+
+    <div class="form-card">
+        <form asp-action="SendMoney" asp-controller="Transaction" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label>Source Currency Account</label>
+                <select name="accountId" required>
+                    <option value="">-- Select account --</option>
+                    @foreach (var account in ViewBag.Accounts)
+                    {
+                        <option value="@account.account_ID">@account.currency_code (Balance: @account.balance.ToString("N2"))</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Destination Bank</label>
+                <input type="text" name="destinationBank" placeholder="e.g. Barclays, Bank of America" required />
+            </div>
+
+            <div class="form-group">
+                <label>Destination Country</label>
+                <select name="destinationCountry" required>
+                    <option>United Kingdom</option>
+                    <option>United States</option>
+                    <option>Germany</option>
+                    <option>France</option>
+                    <option>Japan</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Destination Currency</label>
+                <select name="destinationCurrency" required>
+                    <option value="">-- Must match source currency --</option>
+                    <option value="GBP">GBP</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                </select>
+                <span class="field-hint">If different, please exchange currency first.</span>
+            </div>
+
+            <div class="form-group">
+                <label>Amount</label>
+                <input type="number" name="amount" step="0.01" min="0.01" required />
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Send Funds</button>
+                <a asp-action="Dashboard" asp-controller="Home" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

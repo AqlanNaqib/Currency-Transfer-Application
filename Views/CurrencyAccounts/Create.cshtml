@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = "Add Currency Account";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/transaction-forms.css" asp-append-version="true" />
+}
+
+<div class="form-container">
+    <div class="form-card">
+        <a href="@Url.Action("Dashboard", "Home")" class="back-link">← Back to Dashboard</a>
+        <h1 class="form-title">Add Currency Account</h1>
+        <p class="form-subtitle">Choose a currency to create a new account</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="error-message">@ViewBag.Error</div>
+        }
+
+        <form method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div class="currency-grid">
+                <input type="radio" id="usd" name="currencyCode" value="USD" required />
+                <label for="usd" class="currency-option">
+                    <span class="currency-code">USD</span>
+                    <span class="currency-name">US Dollar</span>
+                </label>
+                <input type="radio" id="eur" name="currencyCode" value="EUR" required />
+                <label for="eur" class="currency-option">
+                    <span class="currency-code">EUR</span>
+                    <span class="currency-name">Euro</span>
+                </label>
+                <input type="radio" id="gbp" name="currencyCode" value="GBP" required />
+                <label for="gbp" class="currency-option">
+                    <span class="currency-code">GBP</span>
+                    <span class="currency-name">British Pound</span>
+                </label>
+                <input type="radio" id="jpy" name="currencyCode" value="JPY" required />
+                <label for="jpy" class="currency-option">
+                    <span class="currency-code">JPY</span>
+                    <span class="currency-name">Japanese Yen</span>
+                </label>
+                <input type="radio" id="cad" name="currencyCode" value="CAD" required />
+                <label for="cad" class="currency-option">
+                    <span class="currency-code">CAD</span>
+                    <span class="currency-name">Canadian Dollar</span>
+                </label>
+                <input type="radio" id="aud" name="currencyCode" value="AUD" required />
+                <label for="aud" class="currency-option">
+                    <span class="currency-code">AUD</span>
+                    <span class="currency-name">Australian Dollar</span>
+                </label>
+                <input type="radio" id="chf" name="currencyCode" value="CHF" required />
+                <label for="chf" class="currency-option">
+                    <span class="currency-code">CHF</span>
+                    <span class="currency-name">Swiss Franc</span>
+                </label>
+            </div>
+            <button type="submit" class="btn-submit">Create Account</button>
+        </form>
+    </div>
+</div>

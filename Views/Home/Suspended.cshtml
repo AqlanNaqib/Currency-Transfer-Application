@@ -1,0 +1,68 @@
+﻿@{
+    ViewData["Title"] = "Account Suspended";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Suspended.css" />
+
+<div class="suspended-wrapper">
+    <div class="suspended-container">
+        <h2>Your Account is Suspended</h2>
+        <p>
+            Suspicious activity has been flagged by the system. To reactivate your account, the admin requires submission of evidence of your source of funds (e.g., bank statement or proof of income).
+            Until satisfactory evidence is provided, your account remains suspended, and no further fund transfers are possible.
+            You can request refunds for any pending transactions during this process. If your source of funds cannot be verified, it will not be possible to use the application again.
+        </p>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="message success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="message error">@TempData["Error"]</div>
+        }
+
+        <div class="section">
+            <h3>Submit Proof of Funds Source</h3>
+            <p>Upload a document (e.g., PDF or image) as proof. The admin will review it to reactivate your account.</p>
+            <form asp-action="UploadProof" asp-controller="Home" method="post" enctype="multipart/form-data">
+                <input type="file" name="proofFile" accept=".pdf,.jpg,.jpeg,.png" required />
+                <button type="submit">Upload Proof</button>
+            </form>
+        </div>
+
+        <div class="section">
+            @if (ViewBag.RefundableTransactions != null && ViewBag.RefundableTransactions.Count > 0)
+            {
+                <h3>Request Refund for Pending Transactions</h3>
+                @foreach (var trans in ViewBag.RefundableTransactions)
+                {
+                    <div class="transaction-item">
+                        <label>Transaction: @trans.transaction_type - @trans.amount</label>
+                        @if (trans.status == "pending")
+                        {
+                            <p>Status: Pending (can request refund)</p>
+                            <form asp-action="RequestRefund" asp-controller="Transaction" method="post">
+                                <input type="hidden" name="transactionId" value="@trans.transaction_id" />
+                                <button type="submit">Request Refund</button>
+                            </form>
+                        }
+                        else if (trans.status == "refund_pending")
+                        {
+                            <p style="color:orange;">Status: Refund Requested (awaiting admin approval)</p>
+                        }
+                        else if (trans.status == "refund_rejected")
+                        {
+                            <p style="color:red;">Status: Refund Rejected (cannot re-request)</p>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="no-transactions">No pending transactions available for refund.</p>
+            }
+        </div>
+    </div>
+</div>

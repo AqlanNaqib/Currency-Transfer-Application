@@ -1,0 +1,136 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/AdminDashboard.css" />
+
+<h2>Welcome, @ViewBag.AdminName</h2>
+
+<div style="margin-bottom: 20px;">
+    <form asp-action="Logout" asp-controller="Admin" method="post">
+        <button type="submit" class="btn-danger">Logout</button>
+    </form>
+</div>
+
+<section>
+    <h3>Flagged Activities</h3>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Customer ID</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var flag in ViewBag.FlaggedActivities)
+            {
+                <tr>
+                    <td>@flag.customer_id</td>
+                    <td>@flag.reason</td>
+                    <td>@flag.status</td>
+                    <td>
+                        <form asp-action="RequestProof" method="post">
+                            <input type="hidden" name="flagId" value="@flag.flag_id" />
+                            <button class="btn-warning">Request Proof</button>
+                        </form>
+                        <form asp-action="ClearFlag" method="post">
+                            <input type="hidden" name="flagId" value="@flag.flag_id" />
+                            <button class="btn-success">Clear</button>
+                        </form>
+                        <form asp-action="SuspendAccount" method="post">
+                            <input type="hidden" name="customerId" value="@flag.customer_id" />
+                            <button class="btn-danger">Suspend</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<section>
+    <h3>Proof Documents</h3>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Customer ID</th>
+                <th>File</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var doc in ViewBag.ProofDocuments)
+            {
+                <tr>
+                    <td>@doc.customer_ID</td>
+                    <td>
+                        <a href="@doc.file_path" target="_blank">
+                            @doc.file_name
+                        </a>
+                    </td>
+                    <td>@doc.status</td>
+                    <td>
+                        <form asp-action="ApproveDocument" method="post">
+                            <input type="hidden" name="documentId" value="@doc.document_ID" />
+                            <button class="btn-success">Approve</button>
+                        </form>
+                        <form asp-action="RejectDocument" method="post">
+                            <input type="hidden" name="documentId" value="@doc.document_ID" />
+                            <button class="btn-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<section>
+    <h3>Transfer Limits (Hardcoded)</h3>
+    <p>Max Amount Per Transaction: $10,000</p>
+    <p>Max Amount Per Day: $50,000</p>
+    <p>Max Transactions Per Day: 10</p>
+    <p>Max Amount Per Month: $200,000</p>
+    <p>Max Transactions Per Month: 50</p>
+    <p><em>Note: Limits are hardcoded in code. Edit TransactionController to change.</em></p>
+</section>
+
+<section>
+    <h3>Refund Requests</h3>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Customer ID</th>
+                <th>Transaction ID</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var trans in ViewBag.RefundRequests)
+            {
+                <tr>
+                    <td>@trans.customer_ID</td>
+                    <td>@trans.transaction_id</td>
+                    <td>@trans.amount</td>
+                    <td>@trans.status</td>
+                    <td>
+                        <form asp-action="ApproveRefund" method="post">
+                            <input type="hidden" name="transactionId" value="@trans.transaction_id" />
+                            <button class="btn-success">Approve</button>
+                        </form>
+                        <form asp-action="RejectRefund" method="post">
+                            <input type="hidden" name="transactionId" value="@trans.transaction_id" />
+                            <button class="btn-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

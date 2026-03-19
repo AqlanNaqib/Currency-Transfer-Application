@@ -1,0 +1,144 @@
+﻿@{
+    ViewData["Title"] = "Currency Transfer";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/index.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="landing-container">
+        <div class="landing-row">
+            <div class="left-column">
+                <div class="app-logo">Currency Transfer</div>
+                <div class="about-section">
+                    <h2>About the app</h2>
+                    <p>
+                        Send and receive money from different countries with ease.
+                        Our platform offers competitive exchange rates and secure
+                        transactions. Transfer money to friends, family, or business
+                        partners worldwide.
+                    </p>
+                </div>
+                <div class="cta-buttons">
+                    <a href="@Url.Action("Login", "Account")" class="btn-login">Log In</a>
+                    <a href="@Url.Action("Register", "Account")" class="btn-signup">Sign up</a>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <a href="@Url.Action("Login", "Admin")" class="btn-admin">Admin Login</a>
+                </div>
+            </div>
+            <div class="right-column">
+                <div class="exchange-demo">
+                    <h3>View exchange rates</h3>
+                    <label>From</label>
+                    <input type="number" id="fromAmount" value="100" min="0" step="0.01">
+                    <select id="fromCurrency">
+                        <option value="GBP">GBP</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CAD">CAD</option>
+                        <option value="AUD">AUD</option>
+                        <option value="CHF">CHF</option>
+                    </select>
+                    <label>To</label>
+                    <input type="number" id="toAmount" readonly placeholder="Result">
+                    <select id="toCurrency">
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="USD">USD</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CAD">CAD</option>
+                        <option value="AUD">AUD</option>
+                        <option value="CHF">CHF</option>
+                    </select>
+                    <div id="rateDisplay" class="rate-info" style="display:none;"></div>
+                    <div id="errorDisplay" class="error-info" style="display:none;"></div>
+                    <button id="convertBtn" class="btn-check">Check</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const fromAmount = document.getElementById('fromAmount');
+            const fromCurrency = document.getElementById('fromCurrency');
+            const toAmount = document.getElementById('toAmount');
+            const toCurrency = document.getElementById('toCurrency');
+            const convertBtn = document.getElementById('convertBtn');
+            const rateDisplay = document.getElementById('rateDisplay');
+            const errorDisplay = document.getElementById('errorDisplay');
+
+            async function convertCurrency() {
+                const amount = parseFloat(fromAmount.value);
+                const from = fromCurrency.value;
+                const to = toCurrency.value;
+
+                rateDisplay.style.display = 'none';
+                errorDisplay.style.display = 'none';
+                toAmount.value = '';
+
+                if (isNaN(amount) || amount <= 0) {
+                    errorDisplay.style.display = 'block';
+                    errorDisplay.textContent = 'Please enter a valid amount greater than 0.';
+                    return;
+                }
+
+                if (from === to) {
+                    toAmount.value = amount.toFixed(2);
+                    rateDisplay.style.display = 'block';
+                    rateDisplay.textContent = '1 ' + from + ' = 1.00 ' + to;
+                    return;
+                }
+
+                convertBtn.textContent = 'Converting...';
+                convertBtn.disabled = true;
+
+                try {
+                    const response = await fetch('/Home/GetExchangeRate?from=' + from + '&to=' + to + '&amount=' + amount);
+                    const data = await response.json();
+
+                    if (data.success) {
+                        toAmount.value = data.result.toFixed(2);
+                        rateDisplay.style.display = 'block';
+                        rateDisplay.textContent = '1 ' + from + ' = ' + data.rate.toFixed(4) + ' ' + to;
+                    } else {
+                        errorDisplay.style.display = 'block';
+                        errorDisplay.textContent = data.message || 'Exchange rate not available.';
+                    }
+                } catch (error) {
+                    errorDisplay.style.display = 'block';
+                    errorDisplay.textContent = 'Error fetching exchange rate. Please try again.';
+                } finally {
+                    convertBtn.textContent = 'Check';
+                    convertBtn.disabled = false;
+                }
+            }
+
+            convertBtn.addEventListener('click', convertCurrency);
+
+            fromAmount.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') convertCurrency();
+            });
+
+            fromCurrency.addEventListener('change', function () {
+                if (fromAmount.value) convertCurrency();
+            });
+
+            toCurrency.addEventListener('change', function () {
+                if (fromAmount.value) convertCurrency();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Add Money";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/addmoney.css" asp-append-version="true" />
+
+<div class="addmoney-container">
+    <h2 class="page-title">Add Money</h2>
+    <p class="page-subtitle">Transfer funds from your UK bank account into a GBP currency account</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert-error">@ViewBag.Error</div>
+    }
+
+    <div class="form-card">
+        <form asp-action="AddMoney" asp-controller="Transaction" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label>GBP Currency Account</label>
+                <select name="accountId" required>
+                    <option value="">-- Select GBP account --</option>
+                    @foreach (var account in ViewBag.Accounts)
+                    {
+                        <option value="@account.account_ID">GBP Account (Balance: @account.balance.ToString("N2"))</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>UK Bank Account</label>
+                <select disabled>
+                    <option>Barclays Bank – ****1234</option>
+                </select>
+                <span class="field-hint">This is a simulated UK bank account</span>
+            </div>
+
+            <div class="form-group">
+                <label>Amount (GBP)</label>
+                <input type="number" name="amount" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Transfer Funds</button>
+                <a asp-action="Dashboard" asp-controller="Home" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

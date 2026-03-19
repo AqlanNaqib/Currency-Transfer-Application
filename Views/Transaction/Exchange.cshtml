@@ -1,0 +1,57 @@
+﻿@{
+    ViewData["Title"] = "Exchange Currency";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/exchange.css" asp-append-version="true" />
+
+<div class="exchange-container">
+    <h2 class="page-title">Exchange Currency</h2>
+    <p class="page-subtitle">Convert funds between your currency accounts using Bank of England rates</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert-error">@ViewBag.Error</div>
+    }
+
+    <div class="form-card">
+        <form asp-action="Exchange" asp-controller="Transaction" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label>From Account</label>
+                <select name="fromAccountId" required>
+                    <option value="">-- Select source account --</option>
+                    @foreach (var acc in ViewBag.Accounts)
+                    {
+                        <option value="@acc.account_ID">@acc.currency_code (Balance: @acc.balance.ToString("N2"))</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>To Account</label>
+                <select name="toAccountId" required>
+                    <option value="">-- Select destination account --</option>
+                    @foreach (var acc in ViewBag.Accounts)
+                    {
+                        <option value="@acc.account_ID">@acc.currency_code</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Amount</label>
+                <input type="number" name="amount" step="0.01" min="0.01" required />
+            </div>
+
+            <div class="exchange-note">
+                Exchange rates are updated daily based on Bank of England data.
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Exchange Funds</button>
+                <a asp-action="Dashboard" asp-controller="Home" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

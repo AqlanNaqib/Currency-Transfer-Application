@@ -1,0 +1,47 @@
+﻿@using Microsoft.AspNetCore.Http
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Currency Transfer</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @if (Context.Session.GetInt32("CustomerId") != null)
+    {
+        <header class="header">
+            <nav class="navbar">
+                <div class="nav-container">
+                    <a class="nav-brand" asp-controller="Home" asp-action="Dashboard">Currency Transfer</a>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a class="nav-link logout-btn" asp-controller="Account" asp-action="Logout">Logout</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </header>
+    }
+
+    <div class="page-content-wrapper">
+        <main class="main-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    @if (Context.Session.GetInt32("CustomerId") != null)
+    {
+        <footer class="footer">
+            <p>&copy; @DateTime.Now.Year - Currency Transfer</p>
+        </footer>
+    }
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

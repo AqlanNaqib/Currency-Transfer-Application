@@ -1,0 +1,78 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+
+<div class="dashboard-container">
+    <h2 class="user-greeting">Welcome back, @ViewBag.CustomerName</h2>
+
+    <div class="action-buttons">
+        <a href="@Url.Action("AddMoney", "Transaction")" class="action-btn">
+            <span class="action-title">Add Money</span>
+            <span class="action-sub">Top up your balance</span>
+        </a>
+        <a href="@Url.Action("SendMoney", "Transaction")" class="action-btn">
+            <span class="action-title">Send Money</span>
+            <span class="action-sub">Transfer to another user</span>
+        </a>
+        <a href="@Url.Action("Exchange", "Transaction")" class="action-btn">
+            <span class="action-title">Exchange</span>
+            <span class="action-sub">Convert between currencies</span>
+        </a>
+    </div>
+
+    <section class="accounts-section">
+        <div class="section-header">
+            <h3>My Accounts</h3>
+            <a href="@Url.Action("Create", "CurrencyAccounts")" class="btn-add">Add Currency Account</a>
+        </div>
+
+        <div class="accounts-grid">
+            @foreach (var account in ViewBag.Accounts)
+            {
+                <div class="account-card">
+                    <div class="account-currency">@account.currency_code</div>
+                    <div class="account-balance">@account.balance.ToString("N2")</div>
+
+                    @if (account.balance == 0)
+                    {
+                        <div class="delete-container">
+                            <a asp-controller="CurrencyAccounts"
+                               asp-action="Delete"
+                               asp-route-id="@account.account_ID"
+                               class="btn-delete">Delete</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="delete-disabled">Balance must be 0 to delete</p>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="transactions-section">
+        <div class="section-header">
+            <h3>Recent Transactions</h3>
+        </div>
+
+        @if (ViewBag.Transactions != null && ViewBag.Transactions.Count > 0)
+        {
+            foreach (var transaction in ViewBag.Transactions)
+            {
+                <div class="transaction-item">
+                    <span class="transaction-type">@transaction.transaction_type</span>
+                    <span class="transaction-amount">@transaction.amount.ToString("N2")</span>
+                    <span class="transaction-status status-@transaction.status">@transaction.status</span>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="empty-text">No transactions yet.</p>
+        }
+    </section>
+</div>
